@@ -27,10 +27,11 @@ In terminals (Ptyxis, GNOME Terminal) `Cmd+C/V/T/W/N/F/...` map to `Ctrl+Shift+.
 git clone https://github.com/ugurrdemirel/fedora-gnome-macos-keymap.git
 cd fedora-gnome-macos-keymap
 sudo bash ./setup-macos-keymap.sh
-systemctl --user enable --now keyd-application-mapper
 ```
 
-Then **log out and back in** (or reboot).
+The script installs `keyd` (from the `alternateved/keyd` COPR), writes both config files, adds you to the `keyd` group and enables the `keyd-application-mapper` user service.
+
+Then **log out and back in** (or reboot). If the script could not enable the user service automatically, run `systemctl --user enable --now keyd-application-mapper` after logging back in.
 
 Test: `Cmd+C`/`Cmd+V` in a GUI app, tap `Cmd` for the Overview, and in a terminal `Cmd+C` copies while physical `Ctrl+C` still interrupts.
 

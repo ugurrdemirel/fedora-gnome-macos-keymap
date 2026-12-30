@@ -11,18 +11,18 @@ if [[ $EUID -ne 0 ]]; then
   exit 1
 fi
 
-echo "[1/5] Installing keyd (COPR: alternateved/keyd)..."
+echo "[1/6] Installing keyd (COPR: alternateved/keyd)..."
 dnf -y copr enable alternateved/keyd
 dnf -y install keyd
 
-echo "[2/5] Writing keyd configuration..."
+echo "[2/6] Writing keyd configuration..."
 install -d -m 0755 /etc/keyd
 install -m 0644 "$SCRIPT_DIR/default.conf" /etc/keyd/default.conf
 
-echo "[3/5] Enabling keyd service..."
+echo "[3/6] Enabling keyd service..."
 systemctl enable --now keyd
 
-echo "[4/5] Setting up keyd-application-mapper for the user..."
+echo "[4/6] Setting up keyd-application-mapper for the user..."
 # For application-specific mappings (terminal copy/paste)
 TARGET_USER="${SUDO_USER:-$USER}"
 TARGET_HOME=$(getent passwd "$TARGET_USER" | cut -d: -f6)
@@ -34,12 +34,21 @@ if getent group keyd >/dev/null 2>&1; then
   usermod -aG keyd "$TARGET_USER" || true
 fi
 
-echo "[5/5] Done."
+echo "[5/6] Enabling the keyd-application-mapper user service for $TARGET_USER..."
+TARGET_UID=$(id -u "$TARGET_USER")
+RUNTIME_DIR="/run/user/$TARGET_UID"
+if [[ -S "$RUNTIME_DIR/bus" ]] && su - "$TARGET_USER" -c "XDG_RUNTIME_DIR=$RUNTIME_DIR DBUS_SESSION_BUS_ADDRESS=unix:path=$RUNTIME_DIR/bus systemctl --user enable --now keyd-application-mapper"; then
+  echo "keyd-application-mapper.service enabled."
+else
+  echo "Warning: could not enable keyd-application-mapper.service automatically." >&2
+  echo "After logging out and back in, run:" >&2
+  echo "  systemctl --user enable --now keyd-application-mapper" >&2
+fi
+
+echo "[6/6] Done."
 echo
 echo "Next steps:"
 echo "  - Log out and back in (or reboot)."
-echo "  - Enable the keyd-application-mapper user service for terminal copy/paste:"
-echo "      systemctl --user enable --now keyd-application-mapper"
 echo "  - Test: Cmd+C/V should work in GUI apps; in a terminal Cmd+C copies and Ctrl+C interrupts."
 echo
 echo "Note: this configuration lives in /etc/keyd/default.conf. To undo:"
