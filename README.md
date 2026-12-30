@@ -25,7 +25,7 @@ In terminals (Ptyxis, GNOME Terminal) `Cmd+C/V/T/W/N/F/...` map to `Ctrl+Shift+.
 ## Installation
 
 ```bash
-git clone https://github.com/ugurrdemirel/fedora-macos-keymap.git
+git clone https://github.com/ugurrdemirel/fedora-gnome-macos-keymap.git
 cd fedora-macos-keymap
 sudo bash ./setup-macos-keymap.sh
 ```
